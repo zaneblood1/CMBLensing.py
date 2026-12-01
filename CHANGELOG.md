@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **2026-11-25** "Unit Test Figures" page on the docs site (`docs/tests/`, site path `tests/`): the viewer of the tests' Python against Julia figures, moved from `tests/index.html`. The MkDocs hook `tests/build_test_figures_site.py` copies the committed PNGs of `tests/test_generated_figures/` into the site and writes the manifest the page reads, so it no longer needs VS Code Live Server.
 - **2026-11-25** `submit_once` in `hpc_submit.sh`: `submit_throttled` behind a per-job marker file, so a driver that was interrupted (a logout without `nohup`, a login node reboot) can be rerun with the same arguments and submits only the jobs still missing. Every driver submits through it, with its markers in `<out_dir>/submitted/`; `sample_lcdm.sh` also carries the earlier chains' starting points over in `submission_settings.txt`.
 - **2026-11-25** `run_driver` and `kill_driver` shell functions in `hpc_local.example.sh`: start a driver under `nohup` with its log in `submit_<out_dir_name>.log`, and stop running drivers by a text in their command line.
 - **2026-11-24** `PROJECT_SUMMARY.md`, a human-readable description of the code base and the repository, and the `/update-docs` skill (`.claude/skills/update-docs/SKILL.md`) that brings the documentation in line with the code.
@@ -38,6 +39,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **2026-05-01** Initial JAX port of CMBLensing.jl: `load_sim`, LenseFlow lensing with a hand-written adjoint, the Wiener filter and `map_joint`.
 
 ### Changed
+
+- **2026-11-30** The public data moved to the Hugging Face dataset `zaneblood1/cmb_lensing_public_data` (`constants.CAMB_SPLINES_REPO`): the same 5D CAMB grid and the 2026-11-24 / 25 runs at 2.5, 5 and 10 uK (LCDM chains, `map_joint` and sampler phi noise, delensed covariances), each with its merged file, the per-job files it was merged from, the driver's audit trail and a `README.md` saying how the merged file was made. The raw samples of the sampler phi noise chains (336 GB) are not stored. `zaneblood1/cmb_lensing_data` is private from this date; the older runs and the `map_joint` comparison outputs it holds are no longer public.
 
 - **2026-11-24** Every Julia comparison test now fails on a regression: each test file lists the Python against Julia differences measured that day, and a comparison fails once its difference exceeds twice the measured value (`tests/regression_thresholds.py`). `test_simulated_cls.py`, which only wrote plots, is seeded and compares the averaged spectra with Julia's; `test_map_joint.py` also compares the lensing potential. The plots in `tests/test_generated_figures/` are now a debugging aid, not part of the check.
 - **2026-11-24** `measure_phi_noise/get_sampler_phi_noise/plot_sampler_convergence.py` is merged into `measure_phi_noise/phi_noise_analysis.py`: `python phi_noise_analysis.py` (no arguments) now also writes the R-hat convergence plot `sampler_rhat_<noise>uk.png` (`plot_sampler_convergence`) into `phi_noise_plots/noise_level_<noise>uk/`, for the merged multi-chain files listed in `convergence_files` in its `__main__` block.

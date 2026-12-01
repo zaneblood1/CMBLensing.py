@@ -60,8 +60,7 @@ def dl2cl(dl_xx, ells, is_phi = False):
 #TE (unlensed and lensed) crosses zero so it cannot go through the lnCl spline; the
 #merge splines the unlensed TE as the correlation ratio te_rho = TE / sqrt(TT * EE)
 #(linear, not log); the lensed TE is stored raw only for now
-SPECTRA = ["tt", "ee", "bb", "te", "tt_lensed", "ee_lensed", "bb_lensed", "te_lensed",
-           "pp"]
+SPECTRA = ["tt", "ee", "bb", "te", "tt_lensed", "ee_lensed", "bb_lensed", "te_lensed", "pp"]
 #spectra that must be strictly positive at every ell for the lnCl spline to exist.
 #bb is identically zero (checked separately), te changes sign, so neither is here
 POSITIVE_SPECTRA = ["tt", "ee", "tt_lensed", "ee_lensed", "bb_lensed", "pp"]

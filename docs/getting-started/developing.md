@@ -68,7 +68,7 @@ Every comparison measures a difference between the Python and the Julia output a
 
 A failing test therefore means that a change to the code moved the Python output away from the Julia output. If the change is intended and the new difference is understood, update the measured value in the test file.
 
-The tests also write comparison plots into the folder `tests/test_generated_figures/` (the Python and Julia outputs, their difference and their cross correlation). The page `tests/index.html` displays them; open it through a local server such as the VS Code Live Server extension. Opening it is not necessary, since the tests fail on their own, but the plots can help with debugging when a test fails: they show where on the map, or at which multipoles, the two outputs differ.
+The tests also write comparison plots into the folder `tests/test_generated_figures/` (the Python and Julia outputs, their difference and their cross correlation). The [Unit Test Figures](../tests/index.html) page displays the ones committed to the repository. To see the figures of your own test run, start `mkdocs serve` after the tests and open `http://127.0.0.1:8000/tests/`. Opening it is not necessary, since the tests fail on their own, but the plots can help with debugging when a test fails: they show where on the map, or at which multipoles, the two outputs differ.
 
 ### Regenerating the Julia data
 

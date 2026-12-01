@@ -108,10 +108,12 @@ measure_phi_noise/            phi_noise_analysis.py, get_sampler_phi_noise/, get
 runtime_comparison/           slurm scripts timing map_joint Python vs Julia, performance_analysis.py
 hpc_local.example.sh, hpc_submit.sh
 docs/                         MkDocs pages: getting-started/ (installation.md, data.md, developing.md), concepts/basic-concepts.md,
-                              pipelines/, api/, three tutorial notebooks, results/ (the static results website)
+                              pipelines/, api/, three tutorial notebooks, results/ (the static results website),
+                              tests/ (the static page showing the unit tests' figures)
 experimental_results/         <section>/<dataset>/ drop folders of the results website + build_results_site.py (MkDocs hook)
 paper/                        paper.md / paper.bib / figures / build_pdf.sh
-tests/                        Julia A/B benchmarks + test_camb_grid
+tests/                        Julia A/B benchmarks + test_camb_grid; test_generated_figures/ (tracked) + build_test_figures_site.py
+                              (MkDocs hook) feed the docs site's tests/ page
 PROJECT_SUMMARY.md            the narrative: how the code works, tricks, development history
 README.md, CONTRIBUTING.md, CHANGELOG.md, CITATION.cff
 CODE_REVIEW_FINDINGS.md       local, untracked list of open review findings (maintained by hand)
@@ -124,7 +126,7 @@ CODE_REVIEW_FINDINGS.md       local, untracked list of open review findings (mai
   - `/refresh-hpc <resnick|aces>`: deletes the checkout on the cluster and re-clones origin/master + `pip install -e .`, carrying over `hpc_local.sh` and `camb_splines/`; stops and asks when jobs run from the checkout or it holds other untracked output.
   - `/run-pipeline <cluster> <sample_lcdm|sampler_noise|map_noise|delense_covariance|runtime_comparison|camb_grid> [--<setting>=<value> ...]`: launches that driver under nohup; reports the cluster's `submission_settings.txt`.
   - `/merge-pipeline <cluster> <pipeline> --out_dir_name=<run folder> [...]`: runs the merge on the cluster and copies ONLY the merged file + `submission_settings.txt` to `cmb_lensing_data/<dataset folder>/<out_dir_name>/`, sha256-checked (for `sample_lcdm` it only fetches the `*_history.txt` files). Never copies job files.
-  - `/report-pipeline-status <cluster> [<pipeline> ...|all] [--out_dir_name=<run folder>]`: read-only progress of runs at most 7 days old (`pipeline_status.sh` runs on the cluster through ssh's stdin).
+  - `/pipeline-status <cluster> [<pipeline> ...|all] [--out_dir_name=<run folder>]`: read-only progress of runs at most 7 days old (`pipeline_status.sh` runs on the cluster through ssh's stdin).
 
 ## What to know before touching each part
 
@@ -176,7 +178,7 @@ Each entry is the minimum; the "→" names the `PROJECT_SUMMARY.md` section with
 
 **Removed code.** A long list of features no longer exists (the CAMB emulator, every theta sampler but Metropolis, the rotated-coordinate sampler, the 1D CAMB splines, CAMB delensing and the forecast's option matrix, the sibling forecast modules, the Louis / mixed-Hessian forecast, the KDE product). Do not assume a function exists because an old file, notebook or data set mentions it: grep first. → "Removed features" records what each was, how it worked and the last commit that has it (mostly `b50d4cc`).
 
-**Data.** Large data is on the Hugging Face dataset `zaneblood1/cmb_lensing_data`; only the grid is auto-downloaded. Fetch the rest into `cmb_lensing_data/` with `hf download zaneblood1/cmb_lensing_data --repo-type dataset --include "<folder>/*" --local-dir cmb_lensing_data`. Older data does not always line up with the current code (seeds before 2026-10-15 / 2026-11-10 do not reproduce, pre-2026-11-11 delensed covariance job files need `--legacy_format`, some sampler phi noise files lack the moment keys). → "The data on Hugging Face", "Local data and old data against current code"
+**Data.** Large data is on the PUBLIC Hugging Face dataset `zaneblood1/cmb_lensing_public_data` (the grid and the 2026-11-24 / 25 runs; a `README.md` per folder records how each merged file was made). `zaneblood1/cmb_lensing_data` is PRIVATE since 2026-11-30 (older and debug runs, the `map_joint` comparison outputs): never copy from it into the public one unasked. Only the grid is auto-downloaded. Fetch the rest into `cmb_lensing_data/` with `hf download zaneblood1/cmb_lensing_public_data --repo-type dataset --include "<folder>/*" --local-dir cmb_lensing_data`. Older data does not always line up with the current code (seeds before 2026-10-15 / 2026-11-10 do not reproduce, pre-2026-11-11 delensed covariance job files need `--legacy_format`, some sampler phi noise files lack the moment keys). → "The data on Hugging Face", "Local data and old data against current code"
 
 **Tests.** Julia validation benchmarks against `tests/ground_truth_data/*.npz` (49 tests collected); each file lists its measured differences (`MEASURED_*`) and fails past `regression_thresholds.max_allowed(measured)`. When a difference changes on purpose, update the measured value. The sampler, the forecast, `delensed_covariance` and `sampler_phi_noise` are untested. → "Testing Approach"
 
@@ -186,6 +188,7 @@ Each entry is the minimum; the "→" names the `PROJECT_SUMMARY.md` section with
 - `AGENTS.md` is a copy of this file except for its first heading and the agent named in its opening sentence; `diff AGENTS.md CLAUDE.md` must show those two lines only.
 - The docs pages are a user-facing digest; keep them in step when a pipeline's commands or outputs change. `docs/api/` is generated by mkdocstrings from the Google-style docstrings of `load_sim`, `map_joint`, `sample_joint`, `fisher_forecast.forecast`, `chain_analysis` (`main`, `load_chains`, `get_avg_covariance_matrix`, `get_forecasted_covariance`) and the field / operator / data set classes: update those docstrings when their arguments change.
 - Links inside notebook markdown cells are site URLs (e.g. `../pipelines/lcdm-chains/`): MkDocs does not rewrite `.md` links there. The notebooks are executed locally; re-execute one when its outputs change.
+- The test figures page (`docs/tests/`, site path `tests/`) shows the COMMITTED PNGs of `tests/test_generated_figures/` through a manifest written by the hook `tests/build_test_figures_site.py`; the CI does not run the tests, so commit regenerated figures to update it. → "Testing Approach"
 - The results website (`docs/results/`, `experimental_results/build_results_site.py`, the `SUMMARY.md` files) and `paper/` are content, not documentation of the code. → "The results website"
 
 ## Known issues (delete entries as they are fixed)

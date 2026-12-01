@@ -152,7 +152,8 @@ def plot_phi_noise_vs_qe(nside, theta_pix, noise, phi_noise_files, out_dir):
     order = np.argsort(ell_grid[use])
     top.loglog(ell_grid[use][order], cphi[use][order], color = "0.35", linewidth = 1.5,
                label = r"CAMB $C_L^{\phi\phi}$")
-    bottom.axhline(1.0, color = "C3", linestyle = "--", linewidth = 1)
+    bottom.axhline(1.0, color = "C3", linestyle = "--", linewidth = 1,
+                   label = "QE: lensed filter, unlensed response")
     for position, (name, color, linestyle, matrix) in enumerate(qe_matrices):
         measured = use & np.isfinite(matrix) & (matrix > 0)
         band = band_median(np.where(measured, matrix, np.nan), index, n_band)
@@ -259,8 +260,11 @@ def plot_sampler_convergence(merged_path, out_dir):
     axis.set_xscale("log")
     axis.set_xlabel(r"$L$ (band centre)", fontsize = R_HAT_LABEL_FONTSIZE)
     axis.set_ylabel(r"Band-averaged Gelman-Rubin $\hat R$ across chains", fontsize = R_HAT_LABEL_FONTSIZE)
+    #one number when every map has the same number of chains, else the range
+    fewest_chains, most_chains = int(np.min(merged["n_chains"])), int(np.max(merged["n_chains"]))
+    chains_per_map = f"{fewest_chains}" if fewest_chains == most_chains else f"{fewest_chains}-{most_chains}"
     axis.set_title(f"Sampler phi chains | {int(merged['n_realizations'])} maps, "
-                   f"{int(np.min(merged['n_chains']))}-{int(np.max(merged['n_chains']))} chains "
+                   f"{chains_per_map} chains "
                    f"per map, burn-in {int(merged['burn_in'])} | nside {nside}, "
                    f"{theta_pix:g}', {noise:g} $\\mu$K-arcmin", fontsize = R_HAT_TITLE_FONTSIZE)
     axis.legend()
@@ -292,14 +296,12 @@ if __name__ == "__main__":
 
         phi_noise_files = {
             "map_joint": os.path.join(data_dir, "map_joint_phi_noise_data",
-                                      f"map_joint_phi_noise_output_{noise}uk", "map_joint_phi_noise.npz"),
+                                                     f"map_joint_noise_{noise:g}uk_11_24_2026",
+                                                     "map_joint_phi_noise.npz"),
             "sample_joint": os.path.join(data_dir, "sampler_phi_noise_data",
-                                         f"sampler_phi_noise_output_{noise}uk_pre_refactor",
-                                         "sampler_phi_noise_response.npz"),
+                                         f"sampler_output_{noise:g}uk_11_25_2026",
+                                         "sampler_phi_noise.npz"),
         }
         plot_phi_noise_vs_qe(nside, theta_pix, noise, phi_noise_files, plot_dir(noise))
-
-        convergence_file = os.path.join(data_dir, "sampler_phi_noise_data",
-                                        f"sampler_phi_noise_output_{noise}uk_multi_chain", 
-                                        "sampler_phi_noise.npz")
+        convergence_file = phi_noise_files["sample_joint"]
         plot_sampler_convergence(convergence_file, plot_dir(noise))

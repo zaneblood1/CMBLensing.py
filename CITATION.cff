@@ -1,9 +1,15 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite both the software and the Resnick High Performance Computing Center."
+title: "CMBLensing.py"
+type: software
+authors:
+  - family-names: "Blood"
+    given-names: "Zane"
+repository-code: "https://github.com/zaneblood1/CMBLensing.py"
 references:
-  - type: misc
+  - type: generic
     title: "Caltech Resnick High Performance Computing Center"
-    institution:
-      name: "California Institute of Technology"
+    authors:
+      - name: "California Institute of Technology"
     url: "https://www.hpc.caltech.edu"
     year: 2026

@@ -31,7 +31,7 @@ If you wish to run the unit tests or actively contribute to the development of t
 
 `sample_joint` needs the theory power spectra at every proposed LCDM parameter combination. It gets them from a precomputed grid of real CAMB spectra: a 5D tensor-product cubic spline over `(H0, logA, ns, ombh2, omch2)`, stored in `camb_splines/camb_grid_spline.npz` (~7.9 GB). It serves any subset of the five parameters and every polarization mode.
 
-This file is too large to store on GitHub. It is hosted on the Hugging Face dataset [zaneblood1/cmb_lensing_data](https://huggingface.co/datasets/zaneblood1/cmb_lensing_data) and is **downloaded automatically into `camb_splines/` the first time the code needs it** (`cmb_lensing/camb_splines.py`). No manual setup is needed.
+This file is too large to store on GitHub. It is hosted on the Hugging Face dataset [zaneblood1/cmb_lensing_public_data](https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data) and is **downloaded automatically into `camb_splines/` the first time the code needs it** (`cmb_lensing/camb_splines.py`). No manual setup is needed.
 
 To fetch it ahead of time, run the following command in a bash terminal from the repo root:
 
@@ -88,8 +88,8 @@ A driver can be run from any directory. It `cd`s into its own folder, sources th
 | Driver | What it does |
 |--------|--------|
 | `camb_grid_generation/camb_grid.sh` | Computes the CAMB spectra on the 5D parameter grid that `sample_joint` interpolates. Only needed to rebuild the grid instead of downloading it ([Building the CAMB Grid](../pipelines/camb-grid.md)). |
-| `get_lcdm_samples/sample_lcdm.sh` | Runs the LCDM sampler on many simulated data maps, with several chains per map. These chains are the main result ([LCDM Sampling on the HPC](../pipelines/lcdm-chains.md)). |
-| `measure_phi_noise/get_map_joint_phi_noise/get_map_joint_phi_noise.sh` | Runs `map_joint` on many realizations to measure the noise of its lensing potential estimate. Used as the forecast's phi noise ([Measuring Noise in the MAP Estimates](../pipelines/map-joint-phi-noise.md)). |
+| `get_lcdm_samples/sample_lcdm.sh` | Runs the LCDM sampler on many simulated data maps, with several chains per map. ([LCDM Sampling on the HPC](../pipelines/lcdm-chains.md)). |
+| `measure_phi_noise/get_map_joint_phi_noise/get_map_joint_phi_noise.sh` | Runs `map_joint` on many realizations to measure the noise of its lensing potential estimate. Can be used as the forecast's phi noise ([Measuring Noise in the MAP Estimates](../pipelines/map-joint-phi-noise.md)). |
 | `measure_phi_noise/get_sampler_phi_noise/get_sampler_phi_noise.sh` | Runs chains with the LCDM parameters held fixed to measure the noise of the sampler's lensing potential estimate. Also usable as the forecast's phi noise ([Measuring Noise in the Sampler](../pipelines/sampler-phi-noise.md)). |
 | `get_delensed_field_covariance/get_delensed_field_covariance.sh` | Measures the covariance of the delensed field and how it changes with each parameter. The Fisher forecast cannot run without it ([Computing Delensed Covariance Matrices](../pipelines/delensed-covariance.md)). |
 | `runtime_comparison/run_performance_test.sh` | Times `map_joint` in Python against CMBLensing.jl over a range of map sizes. |

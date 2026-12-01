@@ -34,6 +34,7 @@ nav:
       - Installation: getting-started/installation.md
       - Data Availability: getting-started/data.md
       - Developing: getting-started/developing.md
+      - Unit Test Figures: tests/index.html
   - Tutorials:
       - Basic Concepts: concepts/basic-concepts.md
       - MAP Estimation: map_joint_tutorial.ipynb
@@ -55,9 +56,11 @@ nav:
       - Chain Analysis: api/chain-analysis.md
 
 #the static results page (docs/results/): after every build the hook copies the figures in
-#experimental_results/ into the site and writes the manifest the page reads
+#experimental_results/ into the site and writes the manifest the page reads. The test figures
+#page (docs/tests/) gets tests/test_generated_figures/ the same way
 hooks:
   - experimental_results/build_results_site.py
+  - tests/build_test_figures_site.py
 watch:
   - experimental_results
 
