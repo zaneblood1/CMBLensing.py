@@ -80,6 +80,9 @@ DENSITY_TITLES = {GAUSSIAN_DENSITY: "Gaussian", KDE_DENSITY: "KDE"}
 N_BOOTSTRAP = 200
 BOOTSTRAP_SEED = 0
 HISTOGRAM_BINS = 20
+#marker size (points) of the per-chain IAT plot: one dot per sub-chain, since hundreds of bars
+#thinner than a pixel are dropped in bands when rasterized
+IAT_MARKER_SIZE = 3
 #figure width (inches) of z_scores.png
 Z_TABLE_WIDTH = 16
 TABLE_FONTSIZE = 11
@@ -225,7 +228,7 @@ def plot_iat_per_chain(acfs_per_map, output_dir, param_name):
                       for acfs in acfs_per_map]
     flat_iats = [iat for iats in iats_per_chain for iat in iats]
     plt.figure()
-    plt.barh(range(len(flat_iats)), flat_iats)
+    plt.plot(flat_iats, range(len(flat_iats)), "o", markersize = IAT_MARKER_SIZE)
     plt.ylabel("Chain"); plt.xlabel("Integrated Auto-Correlation Time")
     mean_iat = np.nanmean(flat_iats)
     plt.axvline(mean_iat, label = f"Mean IAT = {mean_iat}", color = "black")
