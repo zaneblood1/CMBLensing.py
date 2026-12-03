@@ -63,7 +63,7 @@ DEFAULT_NOISE = 2.5
 DEFAULT_BURN_IN = 1000
 
 #the density grids: points, and the padding past the samples as a fraction of their range
-GRID_SIZE = 1000
+GRID_SIZE = 5000
 GRID_PAD_FRACTION = 0.1
 #the multiplicative-mean plot's x range ends where the pdf drops below this fraction of its peak
 PDF_XLIM_THRESHOLD = 1e-3
