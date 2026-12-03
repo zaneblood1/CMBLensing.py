@@ -79,6 +79,8 @@ DENSITY_TITLES = {GAUSSIAN_DENSITY: "Gaussian", KDE_DENSITY: "KDE"}
 #bootstrap replicates (and their seed) of the product distribution's Monte Carlo errors
 N_BOOTSTRAP = 200
 BOOTSTRAP_SEED = 0
+#decimals of a number printed without an error (the bootstrap skipped)
+NO_ERROR_DECIMALS = 5
 HISTOGRAM_BINS = 20
 #marker size (points) of the per-chain IAT plot: one dot per sub-chain, since hundreds of bars
 #thinner than a pixel are dropped in bands when rasterized
@@ -374,16 +376,19 @@ def significant_digits(value):
     digits = digits.lstrip("0").rstrip("0")
     return max(1, len(digits))
 
-def plot_multiplicative_mean(chains, output_dir, ground_truth, param_name, density = DEFAULT_DENSITY):
+def plot_multiplicative_mean(chains, output_dir, ground_truth, param_name, density = DEFAULT_DENSITY,
+                             bootstrap_errors = True):
     """The product distribution's plot. Returns its mean, std and z-score with their bootstrap
-    Monte Carlo errors."""
+    Monte Carlo errors (None, and the bootstrap not run, when bootstrap_errors is False)."""
     #the normalized product of the per-map densities (map_densities)
     grid = density_grid(chains)
     pdf = product_pdf(map_densities(chains, grid, density), grid)
     mode = grid[np.argmax(pdf)]
     mean, std = product_moments(pdf, grid)
     z_score = (ground_truth - mean) / std
-    mean_error, std_error, z_error = bootstrap_product_errors(chains, grid, ground_truth, density)
+    mean_error, std_error, z_error = None, None, None
+    if bootstrap_errors:
+        mean_error, std_error, z_error = bootstrap_product_errors(chains, grid, ground_truth, density)
 
     plt.figure(figsize = (13, 5))
     plt.plot(grid, pdf, label = "Combined Product Distribution", color = "blue")
@@ -391,11 +396,11 @@ def plot_multiplicative_mean(chains, output_dir, ground_truth, param_name, densi
     #mode printed to the fewer significant digits of itself and the ground truth
     mode_digits = min(significant_digits(mode), significant_digits(ground_truth))
     plt.axvline(mode, label = f"Mult. Mode = {mode:.{mode_digits}g}", color = "orange")
-    plt.axvline(mean, label = f"Mult. Mean = {standard_notation(mean, mean_error)}", color = "pink")
-    plt.axvline(mean + std, label = f"+/- 1 Mult. Std = {standard_notation(std, std_error)}",
+    plt.axvline(mean, label = f"Mult. Mean = {value_text(mean, mean_error)}", color = "pink")
+    plt.axvline(mean + std, label = f"+/- 1 Mult. Std = {value_text(std, std_error)}",
                 color = "grey")
     plt.axvline(mean - std, color = "grey")
-    plt.plot([], [], label = f"Product Z-score = {standard_notation(z_score, z_error)}")
+    plt.plot([], [], label = f"Product Z-score = {value_text(z_score, z_error)}")
 
     #clip the x range to where the pdf is above a fraction of its peak (ground truth kept in view)
     above = grid[pdf > PDF_XLIM_THRESHOLD * pdf.max()]
@@ -409,9 +414,10 @@ def plot_multiplicative_mean(chains, output_dir, ground_truth, param_name, densi
     return mean, std, z_score, mean_error, std_error, z_error
 
 def per_param_analysis(chains_per_map, ground_truth, param_name, output_dir,
-                       should_thin = True, density = DEFAULT_DENSITY):
+                       should_thin = True, density = DEFAULT_DENSITY, bootstrap_errors = True):
     """Every single-parameter diagnostic and plot, into output_dir. chains_per_map is
-    load_chains' chains[param_name]. Returns the numbers of the z_scores.png table."""
+    load_chains' chains[param_name]. Returns the numbers of the z_scores.png table (the
+    product errors None when bootstrap_errors is False)."""
     print(f"\nBeginning {param_name} analysis")
     os.makedirs(output_dir, exist_ok = True)
 
@@ -431,7 +437,8 @@ def per_param_analysis(chains_per_map, ground_truth, param_name, output_dir,
     plot_marginals(chains, output_dir, ground_truth, param_name, density)
     _, avg_width, widths_std = plot_mean_histogram(chains, output_dir, ground_truth, param_name)
     (product_mean, product_std, product_z_score, product_mean_error, product_std_error,
-     product_z_error) = plot_multiplicative_mean(chains, output_dir, ground_truth, param_name, density)
+     product_z_error) = plot_multiplicative_mean(chains, output_dir, ground_truth, param_name, density,
+                                                 bootstrap_errors)
 
     map_z_scores = per_map_z_scores(chains, ground_truth)
     print(f"{param_name} per-map z-scores = {map_z_scores}")
@@ -481,6 +488,13 @@ def standard_notation(value, error):
     decimal = error_decimal(error)
     error_digits = round(float(error) * 10.0**max(decimal, 0), min(decimal, 0))
     return f"{rounded_text(value, decimal)}({error_digits:.0f})"
+
+def value_text(value, error):
+    """standard_notation's value(e), or with no error (None) the value to NO_ERROR_DECIMALS
+    decimals."""
+    if error is None:
+        return f"{value:.{NO_ERROR_DECIMALS}f}"
+    return standard_notation(value, error)
 
 def format_scaled(value, exponent, decimal, error = None):
     """value (+/- error) as one mathtext mantissa times 10^exponent, rounded at the raw
@@ -621,7 +635,9 @@ def save_table(row_labels, column_labels, cells, width, path):
 
 def plot_z_score_table(summaries, ground_truth, burn_in, joint_dir):
     """z_scores.png in joint_dir: one row per sampled parameter, the ground truth next to its
-    symbol, and the columns, a(b) = a +/- b in units of a's last digit (standard_notation)
+    symbol, and the columns, a(b) = a +/- b in units of a's last digit (standard_notation).
+    A product column whose error is None (the bootstrap skipped) is printed as a alone, to
+    NO_ERROR_DECIMALS decimals; the avg per-map z-score always keeps its standard error
 
     product mean        a(b), b its bootstrap Monte Carlo error (bootstrap_product_errors)
     product std         a(b), b its bootstrap Monte Carlo error
@@ -639,9 +655,9 @@ def plot_z_score_table(summaries, ground_truth, burn_in, joint_dir):
     cells = []
     for name, summary in summaries.items():
         row_labels.append(f"{param_symbol(name)}  (truth = {ground_truth[name]})")
-        cells.append([standard_notation(summary["product_mean"], summary["product_mean_error"]),
-                      standard_notation(summary["product_std"], summary["product_std_error"]),
-                      standard_notation(summary["product_z_score"], summary["product_z_error"]),
+        cells.append([value_text(summary["product_mean"], summary["product_mean_error"]),
+                      value_text(summary["product_std"], summary["product_std_error"]),
+                      value_text(summary["product_z_score"], summary["product_z_error"]),
                       standard_notation(summary["avg_map_z_score"], summary["avg_map_z_error"]),
                       f"{np.nanmean(summary['r_hats']):.{R_HAT_DECIMALS}f}",
                       f"{np.nanstd(summary['r_hats']):.{R_HAT_DECIMALS}f}",
@@ -877,7 +893,8 @@ def main(chain_dir, nside = DEFAULT_NSIDE, theta_pix = DEFAULT_THETA_PIX, noise 
          pol = DEFAULT_POL, burn_in = DEFAULT_BURN_IN,
          ground_truth = GROUND_TRUTH, should_thin = True, out_dir = None, run_fisher = False,
          delensed_covariance = None, qe_filter = DEFAULT_QE_FILTER, phi_noise = None,
-         include_bb = True, camb_lmax = CAMB_LMAX, density = DEFAULT_DENSITY):
+         include_bb = True, camb_lmax = CAMB_LMAX, density = DEFAULT_DENSITY,
+         bootstrap_errors = True):
     """Analyse a directory of LCDM chains: the MCMC plots and, optionally, the comparison
     with a Fisher forecast.
 
@@ -909,6 +926,10 @@ def main(chain_dir, nside = DEFAULT_NSIDE, theta_pix = DEFAULT_THETA_PIX, noise 
         camb_lmax:  how far the forecast runs CAMB
         density:    each map's density in the per-map posteriors and the product
                     distribution: GAUSSIAN_DENSITY (default) or KDE_DENSITY (map_densities)
+        bootstrap_errors: bootstrap the product mean / std / z-score's Monte Carlo errors
+                    (default). When False the bootstrap is not run, those errors are None and
+                    the product numbers are printed to NO_ERROR_DECIMALS decimals instead of
+                    a(b) (the avg per-map z-score keeps its standard error)
 
     Returns:
         results (dict): `param_names`, `map_seeds`, `chains` (load_chains' output),
@@ -934,7 +955,7 @@ def main(chain_dir, nside = DEFAULT_NSIDE, theta_pix = DEFAULT_THETA_PIX, noise 
     for name in param_names:
         summaries[name] = per_param_analysis(chains[name], ground_truth[name], name,
                                              os.path.join(out_dir, name.lower()), should_thin,
-                                             density)
+                                             density, bootstrap_errors)
     plot_z_score_table(summaries, ground_truth, burn_in, joint_dir)
 
     forecast_cov_mat = None
@@ -981,6 +1002,10 @@ def parse_args():
     parser.add_argument("--no_thin",action = "store_true",
                         help = "do not thin the chains by their integrated autocorrelation "
                                "time before the per-parameter plots")
+    parser.add_argument("--no_bootstrap", action = "store_true",
+                        help = "skip the bootstrap of the product distribution's Monte Carlo "
+                               "errors; the product mean / std / z-score are printed to "
+                               f"{NO_ERROR_DECIMALS} decimals instead of a(b)")
     parser.add_argument("--out_dir", default = None,
                         help = f"where the plots go (default <chain_dir>/{OUTPUT_DIR_NAME})")
     parser.add_argument("--run_fisher", action = "store_true",
@@ -1012,4 +1037,4 @@ if __name__ == "__main__":
          should_thin = not args.no_thin, out_dir = args.out_dir, run_fisher = args.run_fisher,
          delensed_covariance = args.delensed_covariance, qe_filter = args.qe_filter,
          phi_noise = args.phi_noise, include_bb = not args.no_bb, camb_lmax = args.camb_lmax,
-         density = args.density)
+         density = args.density, bootstrap_errors = not args.no_bootstrap)
