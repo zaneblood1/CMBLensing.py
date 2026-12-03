@@ -41,7 +41,7 @@ from matplotlib.patches import Ellipse, Patch
 from matplotlib.colors import to_rgba
 from matplotlib.lines import Line2D
 from scipy.integrate import trapezoid
-from scipy.stats import norm, sem
+from scipy.stats import gaussian_kde, norm, sem
 from cmb_lensing.constants import GROUND_TRUTH, CAMB_LMAX
 from cmb_lensing.mcmc_diagnostics import gelman_rubin, autocorrelation, integrated_autocorrelation_time
 from cmb_lensing.camb_spectra import QE_FILTERS, DEFAULT_QE_FILTER, DEFAULT_POL
@@ -67,6 +67,15 @@ GRID_SIZE = 1000
 GRID_PAD_FRACTION = 0.1
 #the multiplicative-mean plot's x range ends where the pdf drops below this fraction of its peak
 PDF_XLIM_THRESHOLD = 1e-3
+#each map's posterior density in the per-map plots and the product distribution: a normal
+#with the samples' mean and std (the inverse-variance weighted combination), or a Gaussian
+#kernel density estimate of the samples
+GAUSSIAN_DENSITY = "gaussian"
+KDE_DENSITY = "kde"
+DENSITIES = (GAUSSIAN_DENSITY, KDE_DENSITY)
+DEFAULT_DENSITY = GAUSSIAN_DENSITY
+#the densities' names in plot titles
+DENSITY_TITLES = {GAUSSIAN_DENSITY: "Gaussian", KDE_DENSITY: "KDE"}
 #bootstrap replicates (and their seed) of the product distribution's Monte Carlo errors
 N_BOOTSTRAP = 200
 BOOTSTRAP_SEED = 0
@@ -124,7 +133,7 @@ def find_history_files(chain_dir):
             files.setdefault(match["param"], {})[key] = path
     return files
 
-def load_chains(chain_dir, burn_in = DEFAULT_BURN_IN):
+def load_chains(chain_dir, burn_in = DEFAULT_BURN_IN, ground_truth = GROUND_TRUTH):
     """Read every post-burn-in sub-chain in a directory of sample_joint history files.
 
     A sub-chain is kept when every parameter has its file. Its files are cut to their common
@@ -135,16 +144,18 @@ def load_chains(chain_dir, burn_in = DEFAULT_BURN_IN):
     Args:
         chain_dir: directory holding `<param>_map_<seed>_chain_<index>_history.txt` files
         burn_in:   sweeps removed from the start of every sub-chain
+        ground_truth: {param_name: value}; its parameters, in its order, are the ones read
+                   (history files of any other name are ignored)
 
     Returns:
-        chains (dict): `chains[param][map][sub_chain]` is a 1D array for every GROUND_TRUTH
-            parameter with files, in GROUND_TRUTH's order, with maps and sub-chains in the
+        chains (dict): `chains[param][map][sub_chain]` is a 1D array for every ground_truth
+            parameter with files, in ground_truth's order, with maps and sub-chains in the
             same order for every parameter.
         map_seeds (list): the seeds of the kept maps.
     """
     files = find_history_files(chain_dir)
-    #every sampled parameter, in GROUND_TRUTH's (= PARAM_ORDER's) order
-    params = [name for name in GROUND_TRUTH if name in files]
+    #every sampled parameter, in ground_truth's order
+    params = [name for name in ground_truth if name in files]
     shared_keys = sorted(set.intersection(*[set(files[name]) for name in params]))
 
     chains = {name: [] for name in params}
@@ -258,16 +269,17 @@ def density_grid(chains):
     pad = GRID_PAD_FRACTION * (high - low)
     return np.linspace(low - pad, high + pad, GRID_SIZE)
 
-def plot_marginals(chains, output_dir, ground_truth, param_name):
+def plot_marginals(chains, output_dir, ground_truth, param_name, density = DEFAULT_DENSITY):
     grid = density_grid(chains)
     plt.figure()
-    #the same normal per map that goes into the product distribution
-    for density in map_densities(chains, grid):
-        plt.plot(grid, density)
+    #the same density per map that goes into the product distribution
+    for map_density in map_densities(chains, grid, density):
+        plt.plot(grid, map_density)
     plt.axvline(ground_truth, color = "black", label = f"Ground Truth = {ground_truth}")
     plt.legend()
     plt.xlabel(f"{param_symbol(param_name)} Value"); plt.ylabel("Probability Density")
-    plt.title(f"{param_symbol(param_name)} Per Map Posteriors"); plt.grid(alpha = 0.2)
+    plt.title(f"{param_symbol(param_name)} Per Map Posteriors ({DENSITY_TITLES[density]})")
+    plt.grid(alpha = 0.2)
     save_figure(output_dir, f"{param_name.lower()}_all_chain_marginals.png")
     return
 
@@ -306,10 +318,18 @@ def per_map_z_scores(chains, ground_truth):
     widths = np.array([np.std(chain, ddof = 1) for chain in chains])
     return (ground_truth - means) / widths
 
-def map_densities(chains, grid):
-    """Each map's posterior density on the grid: the normal distribution with its samples'
-    mean and std. Their product is the inverse-variance weighted combination of the maps,
-    which does not rest on the sparsely sampled tails."""
+def map_densities(chains, grid, density = DEFAULT_DENSITY):
+    """Each map's posterior density on the grid.
+
+    GAUSSIAN_DENSITY: the normal distribution with its samples' mean and std. Their product
+    is the inverse-variance weighted combination of the maps, which does not rest on the
+    sparsely sampled tails.
+    KDE_DENSITY: a Gaussian kernel density estimate of the samples (scipy's gaussian_kde,
+    Scott's bandwidth), which keeps a non-Gaussian shape. The kernel widens each density: its
+    variance is the samples' variance times (1 + bandwidth factor^2), about 10 % more std at
+    50 samples, so the product's std comes out somewhat wider than with GAUSSIAN_DENSITY."""
+    if density == KDE_DENSITY:
+        return [gaussian_kde(chain)(grid) for chain in chains]
     return [norm.pdf(grid, np.mean(chain), np.std(chain, ddof = 1)) for chain in chains]
 
 def product_pdf(densities, grid):
@@ -327,7 +347,7 @@ def product_moments(pdf, grid):
     std = np.sqrt(trapezoid(pdf * (grid - mean)**2, grid))
     return mean, std
 
-def bootstrap_product_errors(chains, grid, ground_truth):
+def bootstrap_product_errors(chains, grid, ground_truth, density = DEFAULT_DENSITY):
     """Monte Carlo errors on the product mean, std and z-score (truth - mean) / std from the
     finite chains. Every replicate resamples EVERY map's thinned chain with replacement at its
     own length (the maps themselves are never resampled: that would be the scatter between
@@ -339,7 +359,7 @@ def bootstrap_product_errors(chains, grid, ground_truth):
     boot_stds = np.zeros(N_BOOTSTRAP)
     for b in range(N_BOOTSTRAP):
         resampled = [rng.choice(chain, size = len(chain), replace = True) for chain in chains]
-        densities = map_densities(resampled, grid)
+        densities = map_densities(resampled, grid, density)
         boot_means[b], boot_stds[b] = product_moments(product_pdf(densities, grid), grid)
     boot_z_scores = (ground_truth - boot_means) / boot_stds
     return (np.std(boot_means, ddof = 1), np.std(boot_stds, ddof = 1),
@@ -351,16 +371,16 @@ def significant_digits(value):
     digits = digits.lstrip("0").rstrip("0")
     return max(1, len(digits))
 
-def plot_multiplicative_mean(chains, output_dir, ground_truth, param_name):
+def plot_multiplicative_mean(chains, output_dir, ground_truth, param_name, density = DEFAULT_DENSITY):
     """The product distribution's plot. Returns its mean, std and z-score with their bootstrap
     Monte Carlo errors."""
-    #the normalized product of the per-map densities (map_densities: a normal per map)
+    #the normalized product of the per-map densities (map_densities)
     grid = density_grid(chains)
-    pdf = product_pdf(map_densities(chains, grid), grid)
+    pdf = product_pdf(map_densities(chains, grid, density), grid)
     mode = grid[np.argmax(pdf)]
     mean, std = product_moments(pdf, grid)
     z_score = (ground_truth - mean) / std
-    mean_error, std_error, z_error = bootstrap_product_errors(chains, grid, ground_truth)
+    mean_error, std_error, z_error = bootstrap_product_errors(chains, grid, ground_truth, density)
 
     plt.figure(figsize = (13, 5))
     plt.plot(grid, pdf, label = "Combined Product Distribution", color = "blue")
@@ -379,13 +399,14 @@ def plot_multiplicative_mean(chains, output_dir, ground_truth, param_name):
     plt.xlim(min(above.min(), ground_truth), max(above.max(), ground_truth))
 
     plt.xlabel(f"{param_symbol(param_name)} Value"); plt.ylabel("Probability Density")
-    plt.title(f"{param_symbol(param_name)} Product Distribution")
+    plt.title(f"{param_symbol(param_name)} Product Distribution "
+              f"({DENSITY_TITLES[density]} per map)")
     plt.legend(fontsize = 7.5); plt.grid(alpha = 0.2)
     save_figure(output_dir, f"{param_name.lower()}_mean_distributions.png")
     return mean, std, z_score, mean_error, std_error, z_error
 
 def per_param_analysis(chains_per_map, ground_truth, param_name, output_dir,
-                       should_thin = True):
+                       should_thin = True, density = DEFAULT_DENSITY):
     """Every single-parameter diagnostic and plot, into output_dir. chains_per_map is
     load_chains' chains[param_name]. Returns the numbers of the z_scores.png table."""
     print(f"\nBeginning {param_name} analysis")
@@ -404,10 +425,10 @@ def per_param_analysis(chains_per_map, ground_truth, param_name, output_dir,
     chains = thin_chains(chains_per_map, iats_per_chain, should_thin)
 
     plot_traces(chains, output_dir, param_name)
-    plot_marginals(chains, output_dir, ground_truth, param_name)
+    plot_marginals(chains, output_dir, ground_truth, param_name, density)
     _, avg_width, widths_std = plot_mean_histogram(chains, output_dir, ground_truth, param_name)
     (product_mean, product_std, product_z_score, product_mean_error, product_std_error,
-     product_z_error) = plot_multiplicative_mean(chains, output_dir, ground_truth, param_name)
+     product_z_error) = plot_multiplicative_mean(chains, output_dir, ground_truth, param_name, density)
 
     map_z_scores = per_map_z_scores(chains, ground_truth)
     print(f"{param_name} per-map z-scores = {map_z_scores}")
@@ -853,7 +874,7 @@ def main(chain_dir, nside = DEFAULT_NSIDE, theta_pix = DEFAULT_THETA_PIX, noise 
          pol = DEFAULT_POL, burn_in = DEFAULT_BURN_IN,
          ground_truth = GROUND_TRUTH, should_thin = True, out_dir = None, run_fisher = False,
          delensed_covariance = None, qe_filter = DEFAULT_QE_FILTER, phi_noise = None,
-         include_bb = True, camb_lmax = CAMB_LMAX):
+         include_bb = True, camb_lmax = CAMB_LMAX, density = DEFAULT_DENSITY):
     """Analyse a directory of LCDM chains: the MCMC plots and, optionally, the comparison
     with a Fisher forecast.
 
@@ -868,7 +889,8 @@ def main(chain_dir, nside = DEFAULT_NSIDE, theta_pix = DEFAULT_THETA_PIX, noise 
         pol:        "I", "P" or "IP", the data the chains saw; it labels the triangle plot
                     and is the data the forecast models
         burn_in:    sweeps removed from the start of every sub-chain
-        ground_truth: {param_name: value} the maps were simulated at (all five parameters)
+        ground_truth: {param_name: value} the maps were simulated at; its parameters, in its
+                    order, are the ones analysed
         should_thin: thin each sub-chain by its integrated autocorrelation time before the
                     per-parameter plots (the covariance always uses the unthinned chains)
         out_dir:    where the plots go (default `<chain_dir>/chain_analysis_output`)
@@ -882,6 +904,8 @@ def main(chain_dir, nside = DEFAULT_NSIDE, theta_pix = DEFAULT_THETA_PIX, noise 
                     replaces the QE N0
         include_bb: for "P" / "IP" chains, whether the forecast counts the delensed BB block
         camb_lmax:  how far the forecast runs CAMB
+        density:    each map's density in the per-map posteriors and the product
+                    distribution: GAUSSIAN_DENSITY (default) or KDE_DENSITY (map_densities)
 
     Returns:
         results (dict): `param_names`, `map_seeds`, `chains` (load_chains' output),
@@ -901,12 +925,13 @@ def main(chain_dir, nside = DEFAULT_NSIDE, theta_pix = DEFAULT_THETA_PIX, noise 
     joint_dir = os.path.join(out_dir, JOINT_DIR_NAME)
     os.makedirs(joint_dir, exist_ok = True)
 
-    chains, map_seeds = load_chains(chain_dir, burn_in)
+    chains, map_seeds = load_chains(chain_dir, burn_in, ground_truth)
     param_names = list(chains.keys())
     summaries = {}
     for name in param_names:
         summaries[name] = per_param_analysis(chains[name], ground_truth[name], name,
-                                             os.path.join(out_dir, name.lower()), should_thin)
+                                             os.path.join(out_dir, name.lower()), should_thin,
+                                             density)
     plot_z_score_table(summaries, ground_truth, burn_in, joint_dir)
 
     forecast_cov_mat = None
@@ -947,7 +972,10 @@ def parse_args():
                         help = "the data the chains saw; labels the triangle plot")
     parser.add_argument("--burn_in", type = int, default = DEFAULT_BURN_IN,
                         help = "sweeps removed from the start of every sub-chain")
-    parser.add_argument("--no_thin", action = "store_true",
+    parser.add_argument("--density", choices = DENSITIES, default = DEFAULT_DENSITY,
+                        help = "each map's density in the per-map posteriors and the product "
+                               "distribution: a normal (inverse-variance product) or a KDE")
+    parser.add_argument("--no_thin",action = "store_true",
                         help = "do not thin the chains by their integrated autocorrelation "
                                "time before the per-parameter plots")
     parser.add_argument("--out_dir", default = None,
@@ -980,4 +1008,5 @@ if __name__ == "__main__":
          pol = args.pol, burn_in = args.burn_in,
          should_thin = not args.no_thin, out_dir = args.out_dir, run_fisher = args.run_fisher,
          delensed_covariance = args.delensed_covariance, qe_filter = args.qe_filter,
-         phi_noise = args.phi_noise, include_bb = not args.no_bb, camb_lmax = args.camb_lmax)
+         phi_noise = args.phi_noise, include_bb = not args.no_bb, camb_lmax = args.camb_lmax,
+         density = args.density)

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **2026-12-02** `chain_analysis`: `--density kde` (`density = KDE_DENSITY`) builds each map's posterior and the product distribution from a Gaussian kernel density estimate instead of a normal; the default (`gaussian`) is unchanged. `load_chains` takes `ground_truth`, whose keys and order set the parameters read, and `main` passes its own, so chains with other parameter names can be analysed.
 - **2026-11-25** "Unit Test Figures" page on the docs site (`docs/tests/`, site path `tests/`): the viewer of the tests' Python against Julia figures, moved from `tests/index.html`. The MkDocs hook `tests/build_test_figures_site.py` copies the committed PNGs of `tests/test_generated_figures/` into the site and writes the manifest the page reads, so it no longer needs VS Code Live Server.
 - **2026-11-25** `submit_once` in `hpc_submit.sh`: `submit_throttled` behind a per-job marker file, so a driver that was interrupted (a logout without `nohup`, a login node reboot) can be rerun with the same arguments and submits only the jobs still missing. Every driver submits through it, with its markers in `<out_dir>/submitted/`; `sample_lcdm.sh` also carries the earlier chains' starting points over in `submission_settings.txt`.
 - **2026-11-25** `run_driver` and `kill_driver` shell functions in `hpc_local.example.sh`: start a driver under `nohup` with its log in `submit_<out_dir_name>.log`, and stop running drivers by a text in their command line.
