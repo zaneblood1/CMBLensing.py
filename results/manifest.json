@@ -1,0 +1,234 @@
+{
+ "sections": [
+  {
+   "key": "lcdm_sampling",
+   "title": "LCDM Sampler",
+   "datasets": [
+    {
+     "name": "10uk_fall_2026",
+     "folder": "lcdm_sampling/10uk_fall_2026",
+     "path": "figures/lcdm_sampling/10uk_fall_2026",
+     "groups": [
+      {
+       "name": "joint_information",
+       "files": [
+        "joint_information/triangle_plot.png",
+        "joint_information/z_scores.png"
+       ]
+      },
+      {
+       "name": "loga",
+       "files": [
+        "loga/loga_all_chain_marginals.png",
+        "loga/loga_all_chain_trace.png",
+        "loga/loga_auto_correlation.png",
+        "loga/loga_integrated_autocorrelation_times.png",
+        "loga/loga_mean_distributions.png"
+       ]
+      },
+      {
+       "name": "omch2",
+       "files": [
+        "omch2/omch2_all_chain_marginals.png",
+        "omch2/omch2_all_chain_trace.png",
+        "omch2/omch2_auto_correlation.png",
+        "omch2/omch2_integrated_autocorrelation_times.png",
+        "omch2/omch2_mean_distributions.png"
+       ]
+      },
+      {
+       "name": "theta_mc_100",
+       "files": [
+        "theta_mc_100/theta_mc_100_all_chain_marginals.png",
+        "theta_mc_100/theta_mc_100_all_chain_trace.png",
+        "theta_mc_100/theta_mc_100_auto_correlation.png",
+        "theta_mc_100/theta_mc_100_integrated_autocorrelation_times.png",
+        "theta_mc_100/theta_mc_100_mean_distributions.png"
+       ]
+      }
+     ],
+     "summary_html": "<p>This page shows the analyzed results of 50 different LCDM chains of <code>sample_joint</code> run on simulated lensed temperature maps. This data set is for the run on 2026-11-24 at 10 uK-arcmin specifically. The raw data is available on Hugging Face at <a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/joint_inference_data/sampler_output_10uk_11_24_2026\"><code>sampler_output_10uk_11_24_2026</code></a>.</p>\n<table>\n<thead>\n<tr>\n<th>Setting</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Data</td>\n<td>Temperature only (<code>I</code>)</td>\n</tr>\n<tr>\n<td>Map size</td>\n<td>128 x 128 pixels at 2.5 arcmin per pixel</td>\n</tr>\n<tr>\n<td>White noise level</td>\n<td>10 uK-arcmin, no 1/f noise, no beam, no mask</td>\n</tr>\n<tr>\n<td>Sampled parameters</td>\n<td><code>theta_MC_100</code>, <code>logA</code>, <code>omch2</code></td>\n</tr>\n<tr>\n<td>Maps</td>\n<td>10</td>\n</tr>\n<tr>\n<td>Chains per map</td>\n<td>5</td>\n</tr>\n<tr>\n<td>Sweeps per chain</td>\n<td>6000</td>\n</tr>\n<tr>\n<td>Burn-in removed</td>\n<td>1000 sweeps per chain</td>\n</tr>\n<tr>\n<td>Product distribution</td>\n<td>Formed by taking the renormalized product of a Gaussian distribution fit to each map's samples</td>\n</tr>\n<tr>\n<td>Product errors</td>\n<td>Bootstrap over each map's thinned samples (Monte Carlo error of the chains)</td>\n</tr>\n<tr>\n<td>Fisher forecast</td>\n<td>The temperature info is set equal to the LenseFlow delensed covariance stored at <a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/delensed_field_covariance_data/delensed_covariance_10uk_QE_unlensed_filter_unlensed_response_11_24_2026\"><code>delensed_covariance_10uk_QE_unlensed_filter_unlensed_response_11_24_2026</code></a>. The phi noise is set equal to the QE N0 with unlensed filter and unlensed response</td>\n</tr>\n</tbody>\n</table>\n<table>\n<thead>\n<tr>\n<th>Parameter</th>\n<th>Ground truth</th>\n<th>Mean R-hat over maps</th>\n<th>Std of R-hat over maps</th>\n<th>Acceptance rate</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>theta_MC_100</code></td>\n<td>1.031732</td>\n<td>1.0049</td>\n<td>0.0042</td>\n<td>0.49</td>\n</tr>\n<tr>\n<td><code>logA</code></td>\n<td>3.218387</td>\n<td>1.0031</td>\n<td>0.0031</td>\n<td>0.46</td>\n</tr>\n<tr>\n<td><code>omch2</code></td>\n<td>0.109381</td>\n<td>1.0073</td>\n<td>0.0028</td>\n<td>0.50</td>\n</tr>\n</tbody>\n</table>\n<p>Held at the ground truth: <code>ns</code> = 0.959814, <code>ombh2</code> = 0.022386.</p>\n<p><strong>Sampler settings</strong> (the run's <code>submission_settings.txt</code> on Hugging Face lists all of them)</p>\n<ul>\n<li>The unlensed field and the lensing potential are both sampled; the lensing potential by HMC with <code>hmc_step_size</code> = 0.05 and <code>hmc_num_steps</code> = 10</li>\n<li>One Metropolis step per sweep for each of <code>omch2</code>, <code>theta_MC_100</code>, <code>logA</code>, with proposal widths 3.5e-3, 4e-3 and 3.5e-2</li>\n<li>Every chain starts at a random point inside the parameter bounds; the parameters are held fixed for the first 100 sweeps (<code>num_burn_in_fix_theta</code>)</li>\n<li>Map seeds 234567 x 1 to 234567 x 10 (<code>map_prefix</code> = 234567)</li>\n<li>CMBLensing.py at commit <code>e684d6b</code></li>\n</ul>"
+    },
+    {
+     "name": "2.5uk_fall_2026",
+     "folder": "lcdm_sampling/2.5uk_fall_2026",
+     "path": "figures/lcdm_sampling/2.5uk_fall_2026",
+     "groups": [
+      {
+       "name": "joint_information",
+       "files": [
+        "joint_information/triangle_plot.png",
+        "joint_information/z_scores.png"
+       ]
+      },
+      {
+       "name": "loga",
+       "files": [
+        "loga/loga_all_chain_marginals.png",
+        "loga/loga_all_chain_trace.png",
+        "loga/loga_auto_correlation.png",
+        "loga/loga_integrated_autocorrelation_times.png",
+        "loga/loga_mean_distributions.png"
+       ]
+      },
+      {
+       "name": "omch2",
+       "files": [
+        "omch2/omch2_all_chain_marginals.png",
+        "omch2/omch2_all_chain_trace.png",
+        "omch2/omch2_auto_correlation.png",
+        "omch2/omch2_integrated_autocorrelation_times.png",
+        "omch2/omch2_mean_distributions.png"
+       ]
+      },
+      {
+       "name": "theta_mc_100",
+       "files": [
+        "theta_mc_100/theta_mc_100_all_chain_marginals.png",
+        "theta_mc_100/theta_mc_100_all_chain_trace.png",
+        "theta_mc_100/theta_mc_100_auto_correlation.png",
+        "theta_mc_100/theta_mc_100_integrated_autocorrelation_times.png",
+        "theta_mc_100/theta_mc_100_mean_distributions.png"
+       ]
+      }
+     ],
+     "summary_html": "<p>This page shows the analyzed results of 50 different LCDM chains of <code>sample_joint</code> run on simulated lensed temperature maps. This specific data set holds the runs of 2026-11-24 at 2.5 uK-arcmin. The raw data is available on Hugging Face at <a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/joint_inference_data/sampler_output_2.5uk_11_24_2026\"><code>sampler_output_2.5uk_11_24_2026</code></a>.</p>\n<table>\n<thead>\n<tr>\n<th>Setting</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Data</td>\n<td>Temperature only (<code>I</code>)</td>\n</tr>\n<tr>\n<td>Map size</td>\n<td>128 x 128 pixels at 2.5 arcmin per pixel</td>\n</tr>\n<tr>\n<td>White noise level</td>\n<td>2.5 uK-arcmin, no 1/f noise, no beam, no mask</td>\n</tr>\n<tr>\n<td>Sampled parameters</td>\n<td><code>theta_MC_100</code>, <code>logA</code>, <code>omch2</code></td>\n</tr>\n<tr>\n<td>Maps</td>\n<td>10</td>\n</tr>\n<tr>\n<td>Chains per map</td>\n<td>5</td>\n</tr>\n<tr>\n<td>Sweeps per chain</td>\n<td>6000</td>\n</tr>\n<tr>\n<td>Burn-in removed</td>\n<td>1000 sweeps per chain</td>\n</tr>\n<tr>\n<td>Product distribution</td>\n<td>Formed by taking the renormalized product of a Gaussian distribution fit to each map's samples</td>\n</tr>\n<tr>\n<td>Product errors</td>\n<td>Bootstrap over each map's thinned samples (Monte Carlo error of the chains)</td>\n</tr>\n<tr>\n<td>Fisher forecast</td>\n<td>The temperature info is set equal to the LenseFlow delensed covariance stored at <a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/delensed_field_covariance_data/delensed_covariance_2.5uk_QE_unlensed_filter_unlensed_response_11_24_2026\"><code>delensed_covariance_2.5uk_QE_unlensed_filter_unlensed_response_11_24_2026</code></a> . The phi noise is set equal to the QE N0 with unlensed filter and unlensed response.</td>\n</tr>\n</tbody>\n</table>\n<table>\n<thead>\n<tr>\n<th>Parameter</th>\n<th>Ground truth</th>\n<th>Mean R-hat over maps</th>\n<th>Std of R-hat over maps</th>\n<th>Acceptance rate</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>theta_MC_100</code></td>\n<td>1.031732</td>\n<td>1.0434</td>\n<td>0.0283</td>\n<td>0.40</td>\n</tr>\n<tr>\n<td><code>logA</code></td>\n<td>3.218387</td>\n<td>1.0116</td>\n<td>0.0091</td>\n<td>0.53</td>\n</tr>\n<tr>\n<td><code>omch2</code></td>\n<td>0.109381</td>\n<td>1.0418</td>\n<td>0.0219</td>\n<td>0.57</td>\n</tr>\n</tbody>\n</table>\n<p>Held at the ground truth: <code>ns</code> = 0.959814, <code>ombh2</code> = 0.022386.</p>\n<p><strong>Sampler settings</strong> (the run's <code>submission_settings.txt</code> on Hugging Face lists all of them)</p>\n<ul>\n<li>The unlensed field and the lensing potential are both sampled; the lensing potential by HMC with <code>hmc_step_size</code> = 0.0175 and <code>hmc_num_steps</code> = 10</li>\n<li>One Metropolis step per sweep for each of <code>omch2</code>, <code>theta_MC_100</code>, <code>logA</code>, with proposal widths 1.5e-3, 2e-3 and 2e-2</li>\n<li>Every chain starts at a random point inside the parameter bounds; the parameters are held fixed for the first 100 sweeps (<code>num_burn_in_fix_theta</code>)</li>\n<li>Map seeds 234567 x 1 to 234567 x 10 (<code>map_prefix</code> = 234567)</li>\n<li>CMBLensing.py at commit <code>e684d6b</code></li>\n</ul>"
+    },
+    {
+     "name": "5uk_fall_2026",
+     "folder": "lcdm_sampling/5uk_fall_2026",
+     "path": "figures/lcdm_sampling/5uk_fall_2026",
+     "groups": [
+      {
+       "name": "joint_information",
+       "files": [
+        "joint_information/triangle_plot.png",
+        "joint_information/z_scores.png"
+       ]
+      },
+      {
+       "name": "loga",
+       "files": [
+        "loga/loga_all_chain_marginals.png",
+        "loga/loga_all_chain_trace.png",
+        "loga/loga_auto_correlation.png",
+        "loga/loga_integrated_autocorrelation_times.png",
+        "loga/loga_mean_distributions.png"
+       ]
+      },
+      {
+       "name": "omch2",
+       "files": [
+        "omch2/omch2_all_chain_marginals.png",
+        "omch2/omch2_all_chain_trace.png",
+        "omch2/omch2_auto_correlation.png",
+        "omch2/omch2_integrated_autocorrelation_times.png",
+        "omch2/omch2_mean_distributions.png"
+       ]
+      },
+      {
+       "name": "theta_mc_100",
+       "files": [
+        "theta_mc_100/theta_mc_100_all_chain_marginals.png",
+        "theta_mc_100/theta_mc_100_all_chain_trace.png",
+        "theta_mc_100/theta_mc_100_auto_correlation.png",
+        "theta_mc_100/theta_mc_100_integrated_autocorrelation_times.png",
+        "theta_mc_100/theta_mc_100_mean_distributions.png"
+       ]
+      }
+     ],
+     "summary_html": "<p>This page shows the analyzed results of 50 different LCDM chains of <code>sample_joint</code> run on simulated lensed temperature maps. This data set is for the run on 2026-11-24 at 5 uK-arcmin specifically. The raw data is available on Hugging Face at <a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/joint_inference_data/sampler_output_5uk_11_24_2026\"><code>sampler_output_5uk_11_24_2026</code></a>.</p>\n<table>\n<thead>\n<tr>\n<th>Setting</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Data</td>\n<td>Temperature only (<code>I</code>)</td>\n</tr>\n<tr>\n<td>Map size</td>\n<td>128 x 128 pixels at 2.5 arcmin per pixel</td>\n</tr>\n<tr>\n<td>White noise level</td>\n<td>5 uK-arcmin, no 1/f noise, no beam, no mask</td>\n</tr>\n<tr>\n<td>Sampled parameters</td>\n<td><code>theta_MC_100</code>, <code>logA</code>, <code>omch2</code></td>\n</tr>\n<tr>\n<td>Maps</td>\n<td>10</td>\n</tr>\n<tr>\n<td>Chains per map</td>\n<td>5</td>\n</tr>\n<tr>\n<td>Sweeps per chain</td>\n<td>6000</td>\n</tr>\n<tr>\n<td>Burn-in removed</td>\n<td>1000 sweeps per chain</td>\n</tr>\n<tr>\n<td>Product distribution</td>\n<td>Formed by taking the renormalized product of a Gaussian distribution fit to each map's samples</td>\n</tr>\n<tr>\n<td>Product errors</td>\n<td>Bootstrap over each map's thinned samples (Monte Carlo error of the chains)</td>\n</tr>\n<tr>\n<td>Fisher forecast</td>\n<td>The temperature info is set equal to the LenseFlow delensed covariance stored at <a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/delensed_field_covariance_data/delensed_covariance_5uk_QE_unlensed_filter_unlensed_response_11_24_2026\"><code>delensed_covariance_5uk_QE_unlensed_filter_unlensed_response_11_24_2026</code></a>. The phi noise is set equal to the QE N0 with unlensed filter and unlensed response.</td>\n</tr>\n</tbody>\n</table>\n<table>\n<thead>\n<tr>\n<th>Parameter</th>\n<th>Ground truth</th>\n<th>Mean R-hat over maps</th>\n<th>Std of R-hat over maps</th>\n<th>Acceptance rate</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>theta_MC_100</code></td>\n<td>1.031732</td>\n<td>1.0091</td>\n<td>0.0052</td>\n<td>0.43</td>\n</tr>\n<tr>\n<td><code>logA</code></td>\n<td>3.218387</td>\n<td>1.0039</td>\n<td>0.0023</td>\n<td>0.58</td>\n</tr>\n<tr>\n<td><code>omch2</code></td>\n<td>0.109381</td>\n<td>1.0130</td>\n<td>0.0075</td>\n<td>0.80</td>\n</tr>\n</tbody>\n</table>\n<p>Held at the ground truth: <code>ns</code> = 0.959814, <code>ombh2</code> = 0.022386.</p>\n<p><strong>Sampler settings</strong> (the run's <code>submission_settings.txt</code> on Hugging Face lists all of them)</p>\n<ul>\n<li>The unlensed field and the lensing potential are both sampled; the lensing potential by HMC with <code>hmc_step_size</code> = 0.05 and <code>hmc_num_steps</code> = 10</li>\n<li>One Metropolis step per sweep for each of <code>omch2</code>, <code>theta_MC_100</code>, <code>logA</code>, with proposal widths 8e-4, 3e-3 and 2e-2</li>\n<li>Every chain starts at a random point inside the parameter bounds; the parameters are held fixed for the first 100 sweeps (<code>num_burn_in_fix_theta</code>)</li>\n<li>Map seeds 234567 x 1 to 234567 x 10 (<code>map_prefix</code> = 234567)</li>\n<li>CMBLensing.py at commit <code>e684d6b</code></li>\n</ul>"
+    }
+   ]
+  },
+  {
+   "key": "map_joint_comparison",
+   "title": "Python v.s. Julia Runtime Comparison",
+   "datasets": [
+    {
+     "name": "3uk_spring_2026",
+     "folder": "map_joint_comparison/3uk_spring_2026",
+     "path": "figures/map_joint_comparison/3uk_spring_2026",
+     "groups": [
+      {
+       "name": "correlation_vs_map_size",
+       "files": [
+        "correlation_vs_map_size/cross_correlation_IP_all_N1024.png",
+        "correlation_vs_map_size/cross_correlation_IP_all_N128.png",
+        "correlation_vs_map_size/cross_correlation_IP_all_N256.png",
+        "correlation_vs_map_size/cross_correlation_IP_all_N512.png"
+       ]
+      },
+      {
+       "name": "frac_diff_vs_map_size",
+       "files": [
+        "frac_diff_vs_map_size/frac_diff_sim_vs_pred_IP.png"
+       ]
+      },
+      {
+       "name": "run_time_vs_map_size",
+       "files": [
+        "run_time_vs_map_size/cached_run_time_IP.png"
+       ]
+      }
+     ],
+     "summary_html": "<p>This page shows a run time and accuracy comparison of the <code>map_joint</code> implementation in CMBLensing.py against CMBLensing.jl on the same simulated data.</p>\n<table>\n<thead>\n<tr>\n<th>Quantity</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Data</td>\n<td>Temperature plus polarization (<code>IP</code>)</td>\n</tr>\n<tr>\n<td>Map sizes</td>\n<td>128, 256, 512 and 1024 pixels per side</td>\n</tr>\n<tr>\n<td>Resolution</td>\n<td>2.5 arcminutes per pixel</td>\n</tr>\n<tr>\n<td>White noise level</td>\n<td>3 uK-arcmin in T and 3\u221a2 uK-arcmin in E and B</td>\n</tr>\n<tr>\n<td>1/f noise</td>\n<td>l_knee = 100, alpha_knee = 3</td>\n</tr>\n<tr>\n<td>Beam</td>\n<td>None (FWHM = 0)</td>\n</tr>\n<tr>\n<td>Mask</td>\n<td>No pixel space sky mask. Fourier space low-pass held at unity through l = 2950, then a cosine ramp down to zero at l = 3000</td>\n</tr>\n<tr>\n<td><code>num_steps</code></td>\n<td>30</td>\n</tr>\n<tr>\n<td>Data maps per map size</td>\n<td>10</td>\n</tr>\n<tr>\n<td>Trials per data map</td>\n<td>10</td>\n</tr>\n</tbody>\n</table>"
+    }
+   ]
+  },
+  {
+   "key": "phi_noise",
+   "title": "Noise Spectra",
+   "datasets": [
+    {
+     "name": "10uk",
+     "folder": "phi_noise/10uk",
+     "path": "figures/phi_noise/10uk",
+     "groups": [
+      {
+       "name": "",
+       "files": [
+        "phi_noise_spectra_10uk.png",
+        "phi_noise_spectra_over_qe_10uk.png",
+        "sampler_rhat_10uk.png"
+       ]
+      }
+     ],
+     "summary_html": "<p>This page compares the lensing reconstruction noise of <code>map_joint</code> and of the Gibbs sampler <code>sample_joint</code> (with cosmological parameters held at the ground truth), compared with the quadratic-estimate noise N0 at a white noise level of 10 uK-arcmin.</p>\n<table>\n<thead>\n<tr>\n<th>Setting</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Data</td>\n<td>Temperature only (<code>I</code>)</td>\n</tr>\n<tr>\n<td>Map size</td>\n<td>128 x 128 pixels at 2.5 arcmin per pixel</td>\n</tr>\n<tr>\n<td>White noise level</td>\n<td>10 uK-arcmin, no 1/f noise, no beam</td>\n</tr>\n<tr>\n<td>Joint MAP</td>\n<td>100 realizations</td>\n</tr>\n<tr>\n<td>Gibbs sampler</td>\n<td>100 realizations, 3 chains of 6000 sweeps per map, burn-in 600 sweeps (5400 sweeps used per chain)</td>\n</tr>\n<tr>\n<td>Curves</td>\n<td>Medians over bands of the multipole L. The shaded bands are a delete-one-realization jackknife</td>\n</tr>\n<tr>\n<td>Source files</td>\n<td><a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/map_joint_phi_noise_data/map_joint_noise_10uk_11_24_2026\"><code>map_joint_noise_10uk_11_24_2026/map_joint_phi_noise.npz</code></a> and <a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/sampler_phi_noise_data/sampler_output_10uk_11_25_2026\"><code>sampler_output_10uk_11_25_2026/sampler_phi_noise.npz</code></a> on Hugging Face (from the runs on 2026-11-24 / 25)</td>\n</tr>\n</tbody>\n</table>\n<p><strong>How the noise is measured</strong></p>\n<p>Each reconstruction is compared with the true lensing potential &phi;<sub>true</sub> of its simulation, one Fourier mode at a time:</p>\n<p><span style=\"display: block; text-align: center;\">N<sub>&phi;</sub> = C<sub>&phi;</sub> (1 / r<sup>2</sup> &minus; 1)</span></p>\n<p>Here C<sub>&phi;</sub> is the power spectrum of the true lensing potential, and r<sup>2</sup> is the fraction of the true potential that the reconstruction recovers: r<sup>2</sup> = 1 gives no noise, and r<sup>2</sup> near 0 gives a noise far above the signal. The angle brackets below are averages over the realizations, taken before the ratio is formed.</p>\n<ul>\n<li>\n<p><strong>Joint MAP.</strong> In this case r<sup>2</sup> is the squared correlation of the MAP estimate &phi;<sub>MAP</sub> with the true potential:</p>\n<p><span style=\"display: block; text-align: center;\">r<sup>2</sup> = &lang;Re(&phi;<sub>MAP</sub> &phi;<sub>true</sub><sup>&lowast;</sup>)&rang;<sup>2</sup> / ( &lang;|&phi;<sub>MAP</sub>|<sup>2</sup>&rang; &lang;|&phi;<sub>true</sub>|<sup>2</sup>&rang; )</span></p>\n</li>\n<li>\n<p><strong>Gibbs sampler.</strong> In this case r<sup>2</sup> is the response of the posterior mean &phi;<sub>mean</sub> (the average of the post-burn-in samples of a map's three chains) to the true potential:</p>\n<p><span style=\"display: block; text-align: center;\">r<sup>2</sup> = &lang;Re(&phi;<sub>mean</sub> &phi;<sub>true</sub><sup>&lowast;</sup>)&rang; / &lang;|&phi;<sub>true</sub>|<sup>2</sup>&rang;</span></p>\n<p>The response is used here instead of the correlation because a chain is finite: its mean is the exact posterior mean plus a Monte Carlo error &epsilon; such that &phi;<sub>mean</sub> = &phi;<sub>exact</sub> + &epsilon;. The correlation divides out by &lang;|&phi;<sub>mean</sub>|<sup>2</sup>&rang; = &lang;|&phi;<sub>exact</sub>|<sup>2</sup>&rang; + &lang;|&epsilon;|<sup>2</sup>&rang; but the &lang;|&epsilon;|<sup>2</sup>&rang; term is never zero. It adds spurious power to the sampler mean, which lowers r<sup>2</sup> and inflates the noise. On the other hand, the response never uses |&phi;<sub>mean</sub>|<sup>2</sup>, and &epsilon; is not correlated with the true potential, so it averages out of &lang;Re(&phi;<sub>mean</sub> &phi;<sub>true</sub><sup>&lowast;</sup>)&rang;. For the exact posterior mean the two definitions of r<sup>2</sup> agree.</p>\n</li>\n</ul>\n<p><strong>Notes</strong></p>\n<ul>\n<li>The sampler run has three chains per map, so the last figure shows the Gelman-Rubin R-hat of the lensing potential's modes across a map's chains, after the burn-in, in bands of L. Its largest band mean is 1.008, and none of the 61 bands have a mean R-hat above 1.01. A chain that has not converged shows up as extra noise.</li>\n<li>The raw samples of the sampler's chains (112 GB) are not on Hugging Face; the merged file and each chain's settings are.</li>\n</ul>"
+    },
+    {
+     "name": "2.5uk",
+     "folder": "phi_noise/2.5uk",
+     "path": "figures/phi_noise/2.5uk",
+     "groups": [
+      {
+       "name": "",
+       "files": [
+        "phi_noise_spectra_2.5uk.png",
+        "phi_noise_spectra_over_qe_2.5uk.png",
+        "sampler_rhat_2.5uk.png"
+       ]
+      }
+     ],
+     "summary_html": "<p>This page compares the lensing reconstruction noise of <code>map_joint</code> and of the Gibbs sampler <code>sample_joint</code> (with cosmological parameters held at the ground truth), compared with the quadratic-estimate noise N0 at a white noise level of 2.5 uK-arcmin.</p>\n<table>\n<thead>\n<tr>\n<th>Setting</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Data</td>\n<td>Temperature only (<code>I</code>)</td>\n</tr>\n<tr>\n<td>Map size</td>\n<td>128 x 128 pixels at 2.5 arcmin per pixel</td>\n</tr>\n<tr>\n<td>White noise level</td>\n<td>2.5 uK-arcmin, no 1/f noise, no beam</td>\n</tr>\n<tr>\n<td>Joint MAP</td>\n<td>100 realizations</td>\n</tr>\n<tr>\n<td>Gibbs sampler</td>\n<td>100 realizations, 3 chains of 6000 sweeps per map, burn-in 600 sweeps (5400 sweeps used per chain)</td>\n</tr>\n<tr>\n<td>Curves</td>\n<td>Medians over bands of the multipole L. The shaded bands are a delete-one-realization jackknife</td>\n</tr>\n<tr>\n<td>Source files</td>\n<td><a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/map_joint_phi_noise_data/map_joint_noise_2.5uk_11_24_2026\"><code>map_joint_noise_2.5uk_11_24_2026/map_joint_phi_noise.npz</code></a> and <a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/sampler_phi_noise_data/sampler_output_2.5uk_11_25_2026\"><code>sampler_output_2.5uk_11_25_2026/sampler_phi_noise.npz</code></a> on Hugging Face (from the runs on 2026-11-24 / 25)</td>\n</tr>\n</tbody>\n</table>\n<p><strong>How the noise is measured</strong></p>\n<p>Each reconstruction is compared with the true lensing potential &phi;<sub>true</sub> of its simulation, one Fourier mode at a time:</p>\n<p><span style=\"display: block; text-align: center;\">N<sub>&phi;</sub> = C<sub>&phi;</sub> (1 / r<sup>2</sup> &minus; 1)</span></p>\n<p>Here C<sub>&phi;</sub> is the power spectrum of the true lensing potential, and r<sup>2</sup> is the fraction of the true potential that the reconstruction recovers: r<sup>2</sup> = 1 gives no noise, and r<sup>2</sup> near 0 gives a noise far above the signal. The angle brackets below are averages over the realizations, taken before the ratio is formed.</p>\n<ul>\n<li>\n<p><strong>Joint MAP.</strong> In this case r<sup>2</sup> is the squared correlation of the MAP estimate &phi;<sub>MAP</sub> with the true potential:</p>\n<p><span style=\"display: block; text-align: center;\">r<sup>2</sup> = &lang;Re(&phi;<sub>MAP</sub> &phi;<sub>true</sub><sup>&lowast;</sup>)&rang;<sup>2</sup> / ( &lang;|&phi;<sub>MAP</sub>|<sup>2</sup>&rang; &lang;|&phi;<sub>true</sub>|<sup>2</sup>&rang; )</span></p>\n</li>\n<li>\n<p><strong>Gibbs sampler.</strong> In this case r<sup>2</sup> is the response of the posterior mean &phi;<sub>mean</sub> (the average of the post-burn-in samples of a map's three chains) to the true potential:</p>\n<p><span style=\"display: block; text-align: center;\">r<sup>2</sup> = &lang;Re(&phi;<sub>mean</sub> &phi;<sub>true</sub><sup>&lowast;</sup>)&rang; / &lang;|&phi;<sub>true</sub>|<sup>2</sup>&rang;</span></p>\n<p>The response is used here instead of the correlation because a chain is finite: its mean is the exact posterior mean plus a Monte Carlo error &epsilon; such that &phi;<sub>mean</sub> = &phi;<sub>exact</sub> + &epsilon;. The correlation divides out by &lang;|&phi;<sub>mean</sub>|<sup>2</sup>&rang; = &lang;|&phi;<sub>exact</sub>|<sup>2</sup>&rang; + &lang;|&epsilon;|<sup>2</sup>&rang; but the &lang;|&epsilon;|<sup>2</sup>&rang; term is never zero. It adds spurious power to the sampler mean, which lowers r<sup>2</sup> and inflates the noise. On the other hand, the response never uses |&phi;<sub>mean</sub>|<sup>2</sup>, and &epsilon; is not correlated with the true potential, so it averages out of &lang;Re(&phi;<sub>mean</sub> &phi;<sub>true</sub><sup>&lowast;</sup>)&rang;. For the exact posterior mean the two definitions of r<sup>2</sup> agree.</p>\n</li>\n</ul>\n<p><strong>Notes</strong></p>\n<ul>\n<li>The sampler run has three chains per map, so the last figure shows the Gelman-Rubin R-hat of the lensing potential's modes across a map's chains, after the burn-in, in bands of L. Its largest band mean is 1.058, and all 61 of the 61 bands have a mean R-hat above 1.01. A chain that has not converged shows up as extra noise.</li>\n<li>The raw samples of the sampler's chains (112 GB) are not on Hugging Face; the merged file and each chain's settings are.</li>\n</ul>"
+    },
+    {
+     "name": "5uk",
+     "folder": "phi_noise/5uk",
+     "path": "figures/phi_noise/5uk",
+     "groups": [
+      {
+       "name": "",
+       "files": [
+        "phi_noise_spectra_5uk.png",
+        "phi_noise_spectra_over_qe_5uk.png",
+        "sampler_rhat_5uk.png"
+       ]
+      }
+     ],
+     "summary_html": "<p>This page compares the lensing reconstruction noise of <code>map_joint</code> and of the Gibbs sampler <code>sample_joint</code> (with cosmological parameters held at the ground truth), compared with the quadratic-estimate noise N0 at a white noise level of 5 uK-arcmin.</p>\n<table>\n<thead>\n<tr>\n<th>Setting</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Data</td>\n<td>Temperature only (<code>I</code>)</td>\n</tr>\n<tr>\n<td>Map size</td>\n<td>128 x 128 pixels at 2.5 arcmin per pixel</td>\n</tr>\n<tr>\n<td>White noise level</td>\n<td>5 uK-arcmin, no 1/f noise, no beam</td>\n</tr>\n<tr>\n<td>Joint MAP</td>\n<td>100 realizations</td>\n</tr>\n<tr>\n<td>Gibbs sampler</td>\n<td>100 realizations, 3 chains of 6000 sweeps per map, burn-in 600 sweeps (5400 sweeps used per chain)</td>\n</tr>\n<tr>\n<td>Curves</td>\n<td>Medians over bands of the multipole L. The shaded bands are a delete-one-realization jackknife</td>\n</tr>\n<tr>\n<td>Source files</td>\n<td><a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/map_joint_phi_noise_data/map_joint_noise_5uk_11_24_2026\"><code>map_joint_noise_5uk_11_24_2026/map_joint_phi_noise.npz</code></a> and <a href=\"https://huggingface.co/datasets/zaneblood1/cmb_lensing_public_data/tree/main/sampler_phi_noise_data/sampler_output_5uk_11_25_2026\"><code>sampler_output_5uk_11_25_2026/sampler_phi_noise.npz</code></a> on Hugging Face (from the runs on 2026-11-24 / 25)</td>\n</tr>\n</tbody>\n</table>\n<p><strong>How the noise is measured</strong></p>\n<p>Each reconstruction is compared with the true lensing potential &phi;<sub>true</sub> of its simulation, one Fourier mode at a time:</p>\n<p><span style=\"display: block; text-align: center;\">N<sub>&phi;</sub> = C<sub>&phi;</sub> (1 / r<sup>2</sup> &minus; 1)</span></p>\n<p>Here C<sub>&phi;</sub> is the power spectrum of the true lensing potential, and r<sup>2</sup> is the fraction of the true potential that the reconstruction recovers: r<sup>2</sup> = 1 gives no noise, and r<sup>2</sup> near 0 gives a noise far above the signal. The angle brackets below are averages over the realizations, taken before the ratio is formed.</p>\n<ul>\n<li>\n<p><strong>Joint MAP.</strong> In this case r<sup>2</sup> is the squared correlation of the MAP estimate &phi;<sub>MAP</sub> with the true potential:</p>\n<p><span style=\"display: block; text-align: center;\">r<sup>2</sup> = &lang;Re(&phi;<sub>MAP</sub> &phi;<sub>true</sub><sup>&lowast;</sup>)&rang;<sup>2</sup> / ( &lang;|&phi;<sub>MAP</sub>|<sup>2</sup>&rang; &lang;|&phi;<sub>true</sub>|<sup>2</sup>&rang; )</span></p>\n</li>\n<li>\n<p><strong>Gibbs sampler.</strong> In this case r<sup>2</sup> is the response of the posterior mean &phi;<sub>mean</sub> (the average of the post-burn-in samples of a map's three chains) to the true potential:</p>\n<p><span style=\"display: block; text-align: center;\">r<sup>2</sup> = &lang;Re(&phi;<sub>mean</sub> &phi;<sub>true</sub><sup>&lowast;</sup>)&rang; / &lang;|&phi;<sub>true</sub>|<sup>2</sup>&rang;</span></p>\n<p>The response is used here instead of the correlation because a chain is finite: its mean is the exact posterior mean plus a Monte Carlo error &epsilon; such that &phi;<sub>mean</sub> = &phi;<sub>exact</sub> + &epsilon;. The correlation divides out by &lang;|&phi;<sub>mean</sub>|<sup>2</sup>&rang; = &lang;|&phi;<sub>exact</sub>|<sup>2</sup>&rang; + &lang;|&epsilon;|<sup>2</sup>&rang; but the &lang;|&epsilon;|<sup>2</sup>&rang; term is never zero. It adds spurious power to the sampler mean, which lowers r<sup>2</sup> and inflates the noise. On the other hand, the response never uses |&phi;<sub>mean</sub>|<sup>2</sup>, and &epsilon; is not correlated with the true potential, so it averages out of &lang;Re(&phi;<sub>mean</sub> &phi;<sub>true</sub><sup>&lowast;</sup>)&rang;. For the exact posterior mean the two definitions of r<sup>2</sup> agree.</p>\n</li>\n</ul>\n<p><strong>Notes</strong></p>\n<ul>\n<li>The sampler run has three chains per map, so the last figure shows the Gelman-Rubin R-hat of the lensing potential's modes across a map's chains, after the burn-in, in bands of L. Its largest band mean is 1.008, and none of the 61 bands have a mean R-hat above 1.01. A chain that has not converged shows up as extra noise.</li>\n<li>The raw samples of the sampler's chains (112 GB) are not on Hugging Face; the merged file and each chain's settings are.</li>\n</ul>"
+    }
+   ]
+  }
+ ]
+}
