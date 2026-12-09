@@ -21,7 +21,7 @@ authors:
 affiliations:
  - name: California Institute of Technology
    index: 1
-date: 28 October 2026
+date: 9 December 2026
 bibliography: paper.bib
 ---
 
