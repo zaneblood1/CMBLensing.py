@@ -12,7 +12,7 @@ authors:
     orcid: 0009-0003-4945-9146
     affiliation: 1 
     corresponding: true
-  - name: Kimmy Wu
+  - name: W. L. Kimmy Wu
     orcid: 0000-0001-5411-6920
     affiliation: 1
   - name: Fei Ge
@@ -64,15 +64,15 @@ For each noise level we ran five sub-chains on each of ten independent map reali
 
 | Parameter | Statistic | 2.5 μK-arcmin | 5 μK-arcmin | 10 μK-arcmin |
 |---|----|---|---|---|
-| $100\theta_{\rm MC}$ | Mean | 1.03178(9) | 1.03156(8) | 1.03070(9) |
-| | Standard deviation | 0.00067(1) | 0.00102(1) | 0.00142(1) |
-| | Z-score | -0.1(3) | 0.0(3) | 0.2(3) |
-| $\ln(10^{10}A_s)$ | Mean | 3.2258(7) | 3.2257(6) | 3.2262(6) |
-| | Standard deviation | 0.00597(7) | 0.00688(5) | 0.00805(6) |
-| | Z-score | -0.4(5) | -0.3(5) | -0.3(4) |
-| $\Omega_c h^2$ | Mean | 0.10927(7) | 0.10889(7) | 0.1080(1) |
-| | Standard deviation | 0.00063(1) | 0.00087(1) | 0.00141(2) |
-| | Z-score | 0.0(2) | 0.2(2) | 0.3(2) |
+| $100\theta_{\rm MC}$ | Mean | 1.0316(1) | 1.03157(9) | 1.03093(9) |
+| | Standard deviation | 0.00069(2) | 0.00103(1) | 0.00139(1) |
+| | Z-score | 0.0(3) | 0.0(3) | 0.2(3) |
+| $\ln(10^{10}A_s)$ | Mean | 3.2250(7) | 3.2248(5) | 3.2256(5) |
+| | Standard deviation | 0.00605(7) | 0.00696(5) | 0.00805(6) |
+| | Z-score | -0.4(4) | -0.3(5) | -0.3(4) |
+| $\Omega_c h^2$ | Mean | 0.10918(7) | 0.10897(7) | 0.10828(9) |
+| | Standard deviation | 0.00064(1) | 0.00087(1) | 0.00141(2) |
+| | Z-score | 0.1(2) | 0.1(2) | 0.3(2) |
 
 Table: Results of the sampler at each noise level. The standard deviation and mean represent the width and center of the renormalized Gaussian product distribution. Ground truths are $100\theta_{\rm MC} = 1.031732$, $\ln(10^{10}A_s) = 3.218387$, and $\Omega_c h^2 = 0.109381$. The Z-score is the (mean-truth)/width of each map, averaged over all maps. Parentheses give the error on the last digit, e.g. $1.0318(1) = 1.0318 \pm 0.0001$. We calculate the bootstrapped MCMC errors for the mean and standard deviation of the product distribution, but use the standard error of the mean for the Z-score. Every Z-score is consistent with zero, so the sampler is unbiased at the three noise levels tested.
 

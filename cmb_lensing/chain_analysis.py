@@ -115,8 +115,8 @@ ANNOTATION_FONTSIZE = 12
 LABEL_FONTSIZE = 14
 TICK_FONTSIZE = 10
 #the parameters' symbols (mathtext, without the enclosing $)
-PARAM_SYMBOLS = {"theta_MC_100": "100*\\theta_{\\rm MC}",
-                 "logA": "\\ln(A_s*10^{\\rm 10})",
+PARAM_SYMBOLS = {"theta_MC_100": "100\\theta_{\\rm MC}",
+                 "logA": "\\ln(10^{\\rm 10}A_s)",
                  "ns": "n_s",
                  "ombh2": "\\Omega_b h^2",
                  "omch2": "\\Omega_c h^2"}
