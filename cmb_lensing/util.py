@@ -37,13 +37,21 @@ def block_matrix_sqrt(a, b, c, d):
 #TODO try to figure out a way to JIT all of these to improve performance...
 #compute the log(determinant) of a diagonal matrix
 def primal_log_det(matrix, fourier_weights):
-    log_det_value = jnp.sum(jnp.where(matrix != 0, jnp.log(jnp.abs(matrix)), 0) * fourier_weights)
-    log_det_sign = jnp.prod(jnp.sign(jnp.where(matrix != 0, matrix, 1)))   
+    is_nonzero = matrix != 0
+    #zero entries are replaced by one before the log, so that their derivative is finite
+    #(log(0) inside a single jnp.where gives a NaN gradient)
+    safe_matrix = jnp.where(is_nonzero, matrix, 1)
+    log_det_value = jnp.sum(jnp.where(is_nonzero, jnp.log(jnp.abs(safe_matrix)), 0) * fourier_weights)
+    log_det_sign = jnp.prod(jnp.sign(safe_matrix))
     return log_det_sign * log_det_value
 
 #compute the inverse of a diagonal matrix by simply inverting the diagonal entries
 def reciprocal_matrix(matrix):
-    inv = jnp.where(matrix != 0, 1.0/matrix, 0.0) 
+    is_nonzero = matrix != 0
+    #zero entries are replaced by one before the division, so that their derivative is finite
+    #(1 / 0 inside a single jnp.where gives a NaN gradient)
+    safe_matrix = jnp.where(is_nonzero, matrix, 1)
+    inv = jnp.where(is_nonzero, 1.0/safe_matrix, 0.0)
     return inv
 
 #compute the log(determinant) of a 2 x 2 block matrix
